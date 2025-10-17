@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solis’s Text Adventure</title>
+<style>
+  body {
+    background-color: #000;
+    color: #e6eef6;
+    font-family: "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px;
+  }
+  #game {
+    background-color: #111;
+    border-radius: 10px;
+    padding: 20px;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 0 20px #1e90ff33;
+  }
+  #output {
+    white-space: pre-line;
+    margin-bottom: 15px;
+    min-height: 200px;
+  }
+  button {
+    background-color: #1e90ff;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    padding: 8px 14px;
+    margin: 4px;
+    cursor: pointer;
+  }
+  button:hover { background-color: #0077cc; }
+  input {
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #333;
+    background-color: #222;
+    color: white;
+    width: 60%;
+  }
+</style>
+</head>
+<body>
+  <h1>Solis’s Text Adventure</h1>
+  <div id="game">
+    <div id="startScreen">
+      <p>Welcome, traveler. What is your name?</p>
+      <input type="text" id="playerName" placeholder="Type your name">
+      <button id="startBtn">Start Game</button>
+    </div>
+
+    <div id="gameScreen" style="display:none;">
+      <div id="output"></div>
+      <div id="choices"></div>
+    </div>
+  </div>
+
+<script>
+let playerName = "";
+let currentScene = "start";
+
+const scenes = {
+  start: {
+    text: "You wake on a dark road beneath a silver moon. To your left, the village lights of Khar flicker. To your right, the ruins of a watchtower loom.",
+    choices: [
+      { text: "Go to Khar", next: "village" },
+      { text: "Investigate the watchtower", next: "tower" }
+    ]
+  },
+  village: {
+    text: "The village of Khar is quiet. A tavern door swings open — someone calls your name, {name}.",
+    choices: [
+      { text: "Enter the tavern", next: "tavern" },
+      { text: "Return to the road", next: "start" }
+    ]
+  },
+  tower: {
+    text: "The old watchtower stands broken. A locked chest lies among the rubble.",
+    choices: [
+      { text: "Try to open the chest", next: "chest" },
+      { text: "Return to the road", next: "start" }
+    ]
+  },
+  chest: {
+    text: "You find a small brass key in your pocket. With a click, the chest opens — revealing a glowing shard of glass. You feel braver.",
+    choices: [
+      { text: "Take the shard and go to Khar", next: "village" },
+      { text: "Leave it and walk away", next: "start" }
+    ]
+  },
+  tavern: {
+    text: "Inside, a cloaked figure nods. 'Welcome to the Silver Hand, {name}. We've been waiting.'",
+    choices: [
+      { text: "Accept their offer", next: "ending_good" },
+      { text: "Refuse politely", next: "ending_neutral" }
+    ]
+  },
+  ending_good: {
+    text: "You join the Silver Hand. Your adventures are just beginning. ✨",
+    choices: [{ text: "Play again", next: "start" }]
+  },
+  ending_neutral: {
+    text: "You choose your own path. Perhaps that’s bravery too. 🌙",
+    choices: [{ text: "Play again", next: "start" }]
+  }
+};
+
+function startGame() {
+  const nameInput = document.getElementById("playerName").value.trim();
+  if (!nameInput) return alert("Please enter your name first!");
+  playerName = nameInput;
+  document.getElementById("startScreen").style.display = "none";
+  document.getElementById("gameScreen").style.display = "block";
+  showScene("start");
+}
+
+function showScene(sceneKey) {
+  const scene = scenes[sceneKey];
+  currentScene = sceneKey;
+  const output = document.getElementById("output");
+  const choicesDiv = document.getElementById("choices");
+
+  const text = scene.text.replace(/{name}/g, playerName);
+  output.textContent = text;
+  choicesDiv.innerHTML = "";
+
+  scene.choices.forEach((choice) => {
+    const btn = document.createElement("button");
+    btn.textContent = choice.text;
+    btn.onclick = () => showScene(choice.next);
+    choicesDiv.appendChild(btn);
+  });
+}
+
+document.getElementById("startBtn").onclick = startGame;
+document.getElementById("playerName").addEventListener("keypress", e => {
+  if (e.key === "Enter") startGame();
+});
+</script>
+</body>
+</html>
